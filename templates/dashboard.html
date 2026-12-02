@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据分析看板</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #DB2777;
+            --primary-dark: #BE185D;
+            --secondary: #F472B6;
+            --accent: #FBCFE8;
+            --bg-dark: #4C0519;
+            --bg-light: #FFF1F2;
+            --text-dark: #312E81;
+            --text-light: #6366F1;
+        }
+        
+        body {
+            font-family: 'Inter', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary) !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .navbar-brand::before { content: '\1F6F5'; font-size: 1.5rem; }
+        
+        .nav-link {
+            font-weight: 500;
+            color: var(--text-light) !important;
+            margin: 0 0.5rem;
+            padding: 0.5rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover { color: var(--primary) !important; background: rgba(219, 39, 119, 0.1); }
+        .nav-link.active { color: var(--primary) !important; background: rgba(219, 39, 119, 0.1); }
+        
+        .page-header {
+            padding: 2rem 0;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #831843 100%);
+            color: white;
+            margin-bottom: 2rem;
+        }
+        
+        .page-header h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(219, 39, 119, 0.1);
+            border: 1px solid #FCE7F3;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(219, 39, 119, 0.15);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .info-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(219, 39, 119, 0.1);
+            border: 1px solid #FCE7F3;
+            margin-bottom: 1.5rem;
+        }
+        
+        .info-card h3 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--accent);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .info-item {
+            background: var(--bg-light);
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+        
+        .info-item span {
+            display: block;
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+        
+        .info-item strong {
+            font-size: 1.25rem;
+            color: var(--text-dark);
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #FCE7F3;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-list li::before {
+            content: '✓';
+            color: var(--primary);
+            font-weight: 700;
+            width: 20px;
+        }
+        
+        .chart-container {
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .chart-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+        
+        .insight-box {
+            background: rgba(219, 39, 119, 0.05);
+            border-left: 4px solid var(--primary);
+            border-radius: 0 10px 10px 0;
+            padding: 1.25rem;
+            margin-top: 0.75rem;
+        }
+        
+        .insight-box h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .insight-box p {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            margin-bottom: 0;
+            line-height: 1.6;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem;
+            color: var(--text-light);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 768px) {
+            .page-header h1 { font-size: 2rem; }
+            .stat-value { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">配送预测助手</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <div class="navbar-nav">
+                    <a class="nav-link" href="/">首页</a>
+                    <a class="nav-link" href="/predict">配送时长预测</a>
+                    <a class="nav-link" href="/batch">批量订单导入</a>
+                    <a class="nav-link" href="/compare">模型对比看板</a>
+                    <a class="nav-link active" href="/dashboard">数据分析看板</a>
+                    <a class="nav-link" href="/ai_advice">AI优化建议</a>
+                    <a class="nav-link" href="/history">历史记录</a>
+                    <a class="nav-link" href="/logs">系统监控</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div style="height: 80px;"></div>
+    
+    <div class="page-header">
+        <div class="container">
+            <h1>📈 数据分析看板</h1>
+            <p>数据集概览与特征统计分析 | 基于模型应用的业务洞察</p>
+        </div>
+    </div>
+
+    <div class="container">
+        {% if data_summary %}
+        <div class="row g-4 mb-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-value">{{ data_summary.total_samples }}</div>
+                    <div class="stat-label">总样本数</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon">📝</div>
+                    <div class="stat-value">{{ data_summary.feature_count }}</div>
+                    <div class="stat-label">特征数量</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-value">{{ data_summary.target_mean }} min</div>
+                    <div class="stat-label">平均配送时长</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon">📁</div>
+                    <div class="stat-value">{{ data_summary.missing_rate }}%</div>
+                    <div class="stat-label">缺失率</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h3>📊 模型评估指标对比</h3>
+            <div class="chart-container">
+                <img src="{{ url_for('static', filename='metric_bar_chart.png') }}" alt="模型评估指标对比">
+            </div>
+            <div class="insight-box">
+                <h4>💡 业务洞察</h4>
+                <p><strong>TCN模型表现更优：</strong>TCN的MAE（平均绝对误差）低于BiLSTM，说明TCN在配送时长预测上更精准。在实际应用中，可优先选择TCN模型作为主预测引擎，BiLSTM作为辅助验证。预测误差约4-5分钟，这意味着骑手可以提前规划路线，用户也能更准确地预估送达时间。</p>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h3>📈 预测值与实际值对比</h3>
+            <div class="chart-container">
+                <img src="{{ url_for('static', filename='scatter_comparison.png') }}" alt="预测值与实际值对比">
+            </div>
+            <div class="insight-box">
+                <h4>💡 业务洞察</h4>
+                <p><strong>模型预测可信度高：</strong>散点图中数据点越接近对角线，说明预测越准确。从图中可以看到，大部分订单的预测值与实际值非常接近，说明模型在日常配送场景下表现稳定。对于离群点（预测偏差较大的订单），可能是特殊天气、突发交通等因素导致，建议在实际应用中设置异常检测机制。</p>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h3>🎯 模型能力雷达图</h3>
+            <div class="chart-container">
+                <img src="{{ url_for('static', filename='radar_comparison.png') }}" alt="模型能力雷达图">
+            </div>
+            <div class="insight-box">
+                <h4>💡 业务洞察</h4>
+                <p><strong>综合评估：</strong>雷达图展示了多个模型在不同指标上的表现。TabNet在特征注意力机制加持下表现最优，TCN和BiLSTM在时序特征捕捉上各有优势。建议在生产环境中采用"多模型融合"策略：对常规订单使用TabNet快速预测，对复杂场景结合TCN和BiLSTM进行多模型校验，提高整体预测精度。</p>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h3>📊 预测残差分布</h3>
+            <div class="chart-container">
+                <img src="{{ url_for('static', filename='residual_histogram.png') }}" alt="预测残差分布">
+            </div>
+            <div class="insight-box">
+                <h4>💡 业务洞察</h4>
+                <p><strong>误差分布特征：</strong>残差分布图显示预测误差基本呈正态分布，大部分误差集中在0附近，说明模型没有系统性偏差。但右侧有少量正偏差（预测值大于实际值），这意味着模型在某些情况下会高估配送时间。对于商家来说，这提供了"安全边际"；对于骑手来说，这意味着有机会提前完成配送获得好评。</p>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="info-card">
+                    <h3>📋 数据集基本信息</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span>数据集类型</span>
+                            <strong>配送时间预测</strong>
+                        </div>
+                        <div class="info-item">
+                            <span>目标变量</span>
+                            <strong>Time_taken(min)</strong>
+                        </div>
+                        <div class="info-item">
+                            <span>数值特征</span>
+                            <strong>{{ data_summary.numeric_features|length }}</strong>
+                        </div>
+                        <div class="info-item">
+                            <span>分类特征</span>
+                            <strong>{{ data_summary.categorical_features|length }}</strong>
+                        </div>
+                        <div class="info-item">
+                            <span>训练集比例</span>
+                            <strong>80%</strong>
+                        </div>
+                        <div class="info-item">
+                            <span>测试集比例</span>
+                            <strong>20%</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="info-card">
+                    <h3>🎯 特征列表</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4 style="font-weight: 600; margin-bottom: 1rem; color: var(--primary);">数值特征</h4>
+                            <ul class="feature-list">
+                                {% for feat in data_summary.numeric_features %}
+                                <li>{{ feat }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h4 style="font-weight: 600; margin-bottom: 1rem; color: #3B82F6;">分类特征</h4>
+                            <ul class="feature-list">
+                                {% for feat in data_summary.categorical_features %}
+                                <li>{{ feat }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h3>📊 配送时长统计</h3>
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="info-item" style="text-align: center;">
+                        <span>最小值</span>
+                        <strong style="font-size: 1.5rem; color: #3B82F6;">{{ data_summary.target_min }} min</strong>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="info-item" style="text-align: center;">
+                        <span>25%分位数</span>
+                        <strong style="font-size: 1.5rem; color: #10B981;">{{ data_summary.target_q1 }} min</strong>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="info-item" style="text-align: center;">
+                        <span>中位数</span>
+                        <strong style="font-size: 1.5rem; color: var(--primary);">{{ data_summary.target_median }} min</strong>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="info-item" style="text-align: center;">
+                        <span>最大值</span>
+                        <strong style="font-size: 1.5rem; color: #EF4444;">{{ data_summary.target_max }} min</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="insight-box" style="margin-top: 1.5rem;">
+                <h4>💡 业务洞察</h4>
+                <p><strong>配送时长分布特征：</strong>平均配送时长约{{ data_summary.target_mean }}分钟，中位数{{ data_summary.target_median }}分钟，说明大部分订单集中在中等配送时间。最小值{{ data_summary.target_min }}分钟可能是短途订单，最大值{{ data_summary.target_max }}分钟可能是长途或复杂路况订单。商家可以根据这个分布制定不同订单的配送策略，骑手可以合理安排接单顺序。</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="info-card empty-state">
+            <div>📊</div>
+            <h3>数据尚未加载</h3>
+            <p>请启动应用程序以加载和处理数据集</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

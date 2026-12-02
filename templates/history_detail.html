@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史记录详情</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #DB2777;
+            --primary-dark: #BE185D;
+            --secondary: #F472B6;
+            --accent: #FBCFE8;
+            --bg-dark: #4C0519;
+            --bg-light: #FFF1F2;
+            --text-dark: #312E81;
+            --text-light: #6366F1;
+        }
+        
+        body {
+            font-family: 'Inter', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary) !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .navbar-brand::before { content: '\1F6F5'; font-size: 1.5rem; }
+        
+        .nav-link {
+            font-weight: 500;
+            color: var(--text-light) !important;
+            margin: 0 0.5rem;
+            padding: 0.5rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover { color: var(--primary) !important; background: rgba(219, 39, 119, 0.1); }
+        .nav-link.active { color: var(--primary) !important; background: rgba(219, 39, 119, 0.1); }
+        
+        .page-header {
+            padding: 2rem 0;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #831843 100%);
+            color: white;
+            margin-bottom: 2rem;
+        }
+        
+        .page-header h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+        }
+        
+        .info-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(219, 39, 119, 0.1);
+            border: 1px solid #FCE7F3;
+            margin-bottom: 1.5rem;
+        }
+        
+        .info-card h3 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, rgba(219, 39, 119, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .result-title {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+        
+        .result-value {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .result-unit {
+            font-size: 1.25rem;
+            color: var(--text-light);
+        }
+        
+        .model-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .model-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 2px solid transparent;
+        }
+        
+        .model-card.bilstm { border-color: var(--primary); }
+        .model-card.tcn { border-color: #3B82F6; }
+        .model-card.mlp { border-color: #F97316; }
+        .model-card.tabnet { border-color: #A855F7; }
+        
+        .model-name {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+        
+        .model-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .model-card.bilstm .model-value { color: var(--primary); }
+        .model-card.tcn .model-value { color: #3B82F6; }
+        .model-card.mlp .model-value { color: #F97316; }
+        .model-card.tabnet .model-value { color: #A855F7; }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .feature-item {
+            background: var(--bg-light);
+            padding: 1rem;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .feature-item span {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .feature-item strong {
+            color: var(--text-dark);
+        }
+        
+        .confidence-bar {
+            background: var(--bg-light);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .confidence-bar h4 {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+        
+        .confidence-range {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+        
+        .confidence-fill {
+            height: 8px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+        }
+        
+        .importance-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .importance-bar {
+            flex: 1;
+            height: 20px;
+            background: var(--bg-light);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .importance-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .importance-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            min-width: 120px;
+        }
+        
+        .importance-value {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            min-width: 60px;
+            text-align: right;
+        }
+        
+        .btn-primary, .btn-secondary {
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--accent);
+        }
+        
+        .action-bar {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: center;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem;
+            color: var(--text-light);
+        }
+        
+        .empty-state div {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 768px) {
+            .page-header h1 { font-size: 2rem; }
+            .result-value { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">配送预测助手</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <div class="navbar-nav">
+                    <a class="nav-link" href="/">首页</a>
+                    <a class="nav-link" href="/predict">配送时长预测</a>
+                    <a class="nav-link" href="/batch">批量订单导入</a>
+                    <a class="nav-link" href="/compare">模型对比看板</a>
+                    <a class="nav-link" href="/dashboard">数据分析看板</a>
+                    <a class="nav-link" href="/ai_advice">AI优化建议</a>
+                    <a class="nav-link active" href="/history">历史记录</a>
+                    <a class="nav-link" href="/logs">系统监控</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div style="height: 80px;"></div>
+    
+    <div class="page-header">
+        <div class="container">
+            <h1>📋 历史记录详情</h1>
+            <p>查看单次预测的完整信息，包括置信区间和特征影响分析</p>
+        </div>
+    </div>
+
+    <div class="container">
+        {% if record %}
+        <div class="result-card">
+            <div class="result-title">预测配送时长</div>
+            <div class="result-value">{{ record.avg_time }}</div>
+            <div class="result-unit">分钟</div>
+            
+            <div class="model-comparison">
+                <div class="model-card bilstm">
+                    <div class="model-name">Stacked BiLSTM</div>
+                    <div class="model-value">{{ record.bilstm_time }}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-light);">分钟</div>
+                </div>
+                <div class="model-card tcn">
+                    <div class="model-name">TCN</div>
+                    <div class="model-value">{{ record.tcn_time }}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-light);">分钟</div>
+                </div>
+                <div class="model-card mlp">
+                    <div class="model-name">Deep MLP</div>
+                    <div class="model-value">{{ record.mlp_time }}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-light);">分钟</div>
+                </div>
+                {% if record.tabnet_time %}
+                <div class="model-card tabnet">
+                    <div class="model-name">TabNet</div>
+                    <div class="model-value">{{ record.tabnet_time }}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-light);">分钟</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h3>📝 输入特征</h3>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <span>骑手年龄</span>
+                    <strong>{{ record.features.Delivery_person_Age }} 岁</strong>
+                </div>
+                <div class="feature-item">
+                    <span>骑手评分</span>
+                    <strong>{{ record.features.Delivery_person_Ratings }} 分</strong>
+                </div>
+                <div class="feature-item">
+                    <span>配送距离</span>
+                    <strong>{{ record.features.delivery_distance }} km</strong>
+                </div>
+                <div class="feature-item">
+                    <span>车辆状况</span>
+                    <strong>等级 {{ record.features.Vehicle_condition }}</strong>
+                </div>
+                <div class="feature-item">
+                    <span>同时配送</span>
+                    <strong>{{ record.features.multiple_deliveries }} 单</strong>
+                </div>
+                <div class="feature-item">
+                    <span>日期</span>
+                    <strong>{{ record.features.date }}</strong>
+                </div>
+                <div class="feature-item">
+                    <span>时间</span>
+                    <strong>{{ record.features.hour }}:00</strong>
+                </div>
+                <div class="feature-item">
+                    <span>天气状况</span>
+                    <strong>{{ record.features.Weatherconditions.replace('conditions ', '') }}</strong>
+                </div>
+                <div class="feature-item">
+                    <span>交通密度</span>
+                    <strong>{{ record.features.Road_traffic_density.strip() }}</strong>
+                </div>
+                <div class="feature-item">
+                    <span>订单类型</span>
+                    <strong>{{ record.features.Type_of_order }}</strong>
+                </div>
+                <div class="feature-item">
+                    <span>车辆类型</span>
+                    <strong>{{ record.features.Type_of_vehicle }}</strong>
+                </div>
+                <div class="feature-item">
+                    <span>节日</span>
+                    <strong>{{ record.features.Festival }}</strong>
+                </div>
+                <div class="feature-item">
+                    <span>城市</span>
+                    <strong>{{ record.features.City }}</strong>
+                </div>
+            </div>
+        </div>
+
+        {% if record.confidence_info %}
+        <div class="info-card">
+            <h3>📊 置信区间</h3>
+
+            <div class="confidence-bar">
+                <h4>综合预测 (±{{ record.confidence_info.avg_ci.std_dev }}分钟)</h4>
+                <div class="confidence-range">
+                    <span>{{ record.confidence_info.avg_ci.lower }} min</span>
+                    <span>{{ record.confidence_info.avg_ci.upper }} min</span>
+                </div>
+                <div class="confidence-fill" style="width: 100%;"></div>
+            </div>
+                <div class="confidence-fill" style="width: 100%;"></div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if record.feature_importance %}
+        <div class="info-card">
+            <h3>🎯 Top-3 特征影响分析</h3>
+            {% for item in record.feature_importance %}
+            <div class="importance-item">
+                <span class="importance-label">{{ item.feature }}</span>
+                <div class="importance-bar">
+                    <div class="importance-fill" style="width: {{ (item.importance / record.feature_importance[0].importance) * 100 }}%;"></div>
+                </div>
+                <span class="importance-value">{{ item.importance|round(4) }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="action-bar">
+            <a href="/history" class="btn-secondary">← 返回列表</a>
+            <a href="/predict" class="btn-primary">🚀 进行新预测</a>
+        </div>
+        {% else %}
+        <div class="info-card empty-state">
+            <div>🔍</div>
+            <h3>记录不存在</h3>
+            <p>该历史记录可能已被删除</p>
+            <a href="/history" class="btn-primary" style="display: inline-block; margin-top: 1rem;">← 返回列表</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

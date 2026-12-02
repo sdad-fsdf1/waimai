@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>配送时长预测</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #DB2777;
+            --primary-dark: #BE185D;
+            --secondary: #F472B6;
+            --accent: #FBCFE8;
+            --bg-dark: #4C0519;
+            --bg-light: #FFF1F2;
+            --text-dark: #312E81;
+            --text-light: #6366F1;
+        }
+        
+        body {
+            font-family: 'Inter', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary) !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .navbar-brand::before { content: '\1F6F5'; font-size: 1.5rem; }
+        
+        .nav-link {
+            font-weight: 500;
+            color: var(--text-light) !important;
+            margin: 0 0.5rem;
+            padding: 0.5rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover { color: var(--primary) !important; background: rgba(219, 39, 119, 0.1); }
+        .nav-link.active { color: var(--primary) !important; background: rgba(219, 39, 119, 0.1); }
+        
+        .page-header {
+            padding: 2rem 0;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #831843 100%);
+            color: white;
+            margin-bottom: 2rem;
+        }
+        
+        .page-header h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+        }
+        
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(219, 39, 119, 0.1);
+            border: 1px solid #FCE7F3;
+        }
+        
+        .form-card h3 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--accent);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #FCE7F3;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.1);
+            outline: none;
+        }
+        
+        .btn-primary-custom {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 3rem;
+            border-radius: 12px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 1.1rem;
+        }
+        
+        .btn-primary-custom:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(219, 39, 119, 0.4);
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(219, 39, 119, 0.1);
+            border: 1px solid #FCE7F3;
+            animation: fadeInUp 0.6s ease;
+        }
+        
+        .result-card h3 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+        }
+        
+        .prediction-box {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .prediction-box.bilstm {
+            background: linear-gradient(135deg, rgba(219, 39, 119, 0.1), rgba(244, 114, 182, 0.1));
+            border: 2px solid rgba(219, 39, 119, 0.3);
+        }
+        
+        .prediction-box.tcn {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(96, 165, 250, 0.1));
+            border: 2px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .prediction-box.mlp {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(251, 146, 60, 0.1));
+            border: 2px solid rgba(249, 115, 22, 0.3);
+        }
+        
+        .prediction-box.tabnet {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(192, 132, 252, 0.1));
+            border: 2px solid rgba(168, 85, 247, 0.3);
+        }
+        
+        .prediction-box.avg {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(52, 211, 153, 0.1));
+            border: 2px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .prediction-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .prediction-box.bilstm .prediction-value { color: var(--primary); }
+        .prediction-box.tcn .prediction-value { color: #3B82F6; }
+        .prediction-box.mlp .prediction-value { color: #F97316; }
+        .prediction-box.tabnet .prediction-value { color: #A855F7; }
+        .prediction-box.avg .prediction-value { color: #10B981; }
+        
+        .prediction-label {
+            font-size: 1rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        
+        .confidence-text {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .feature-item {
+            background: var(--bg-light);
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .feature-item span {
+            display: block;
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-bottom: 0.25rem;
+        }
+        
+        .feature-item strong {
+            color: var(--text-dark);
+        }
+        
+        .importance-bar {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            transition: width 0.3s ease;
+        }
+        
+        .what-if-card {
+            background: rgba(59, 130, 246, 0.05);
+            border: 2px dashed rgba(59, 130, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .what-if-card h4 {
+            font-weight: 600;
+            color: #3B82F6;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .model-checkbox {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .model-checkbox input[type="checkbox"] {
+            display: none;
+        }
+        
+        .model-tag {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .model-tag.bilstm { background: rgba(219, 39, 119, 0.1); color: #DB2777; border-color: rgba(219, 39, 119, 0.3); }
+        .model-tag.tcn { background: rgba(59, 130, 246, 0.1); color: #3B82F6; border-color: rgba(59, 130, 246, 0.3); }
+        .model-tag.mlp { background: rgba(249, 115, 22, 0.1); color: #F97316; border-color: rgba(249, 115, 22, 0.3); }
+        .model-tag.tabnet { background: rgba(168, 85, 247, 0.1); color: #A855F7; border-color: rgba(168, 85, 247, 0.3); }
+        
+        .model-checkbox input[type="checkbox"]:checked + .model-tag {
+            transform: scale(1.05);
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .model-checkbox input[type="checkbox"]:checked + .model-tag.bilstm { background: #DB2777; color: white; }
+        .model-checkbox input[type="checkbox"]:checked + .model-tag.tcn { background: #3B82F6; color: white; }
+        .model-checkbox input[type="checkbox"]:checked + .model-tag.mlp { background: #F97316; color: white; }
+        .model-checkbox input[type="checkbox"]:checked + .model-tag.tabnet { background: #A855F7; color: white; }
+        
+        .what-if-btn {
+            background: #3B82F6;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .what-if-btn:hover {
+            background: #2563EB;
+            transform: translateY(-1px);
+        }
+        
+        .what-if-result {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .what-if-result.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @media (max-width: 768px) {
+            .page-header h1 { font-size: 2rem; }
+            .prediction-value { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">配送预测助手</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <div class="navbar-nav">
+                    <a class="nav-link" href="/">首页</a>
+                    <a class="nav-link active" href="/predict">配送时长预测</a>
+                    <a class="nav-link" href="/batch">批量订单导入</a>
+                    <a class="nav-link" href="/compare">模型对比看板</a>
+                    <a class="nav-link" href="/dashboard">数据分析看板</a>
+                    <a class="nav-link" href="/ai_advice">AI优化建议</a>
+                    <a class="nav-link" href="/history">历史记录</a>
+                    <a class="nav-link" href="/logs">系统监控</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div style="height: 80px;"></div>
+    
+    <div class="page-header">
+        <div class="container">
+            <h1>🚀 配送时长预测</h1>
+            <p>输入订单特征，AI多模型融合精准预测配送时长</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-5">
+                <div class="form-card">
+                    <h3>📋 订单信息</h3>
+                    <form method="POST" id="predictForm">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label">骑手年龄</label>
+                                <input type="number" name="age" id="age" class="form-control" value="30" min="18" max="60" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">骑手评分</label>
+                                <input type="number" name="rating" id="rating" class="form-control" value="4.5" min="0" max="5" step="0.1" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">配送距离(km)</label>
+                                <input type="number" name="distance" id="distance" class="form-control" value="2.5" min="0.1" max="20" step="0.1" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">车辆状况</label>
+                                <select name="vehicle_condition" id="vehicle_condition" class="form-select" required>
+                                    <option value="0">0 - 差</option>
+                                    <option value="1">1 - 一般</option>
+                                    <option value="2">2 - 良好</option>
+                                    <option value="3">3 - 优秀</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">同时配送数</label>
+                                <input type="number" name="multiple_deliveries" id="multiple_deliveries" class="form-control" value="0" min="0" max="5" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">下单时间(小时)</label>
+                                <input type="number" name="hour" id="hour" class="form-control" value="12" min="0" max="23" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">日期</label>
+                                <input type="date" name="date" id="date" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">天气状况</label>
+                                <select name="weather" id="weather" class="form-select" required>
+                                    {% for opt in weather_options %}
+                                    <option value="{{ opt }}">{{ opt.replace('conditions ', '') }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">交通密度</label>
+                                <select name="traffic" id="traffic" class="form-select" required>
+                                    {% for opt in traffic_options %}
+                                    <option value="{{ opt }}">{{ opt.strip() }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">订单类型</label>
+                                <select name="order_type" id="order_type" class="form-select" required>
+                                    {% for opt in order_type_options %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">车辆类型</label>
+                                <select name="vehicle_type" id="vehicle_type" class="form-select" required>
+                                    {% for opt in vehicle_type_options %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">城市类型</label>
+                                <select name="city" id="city" class="form-select" required>
+                                    {% for opt in city_options %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">是否节日</label>
+                                <div class="d-flex gap-4">
+                                    <label class="form-check-label">
+                                        <input type="radio" name="festival" value="Yes" id="festival_yes" class="form-check-input"> 是
+                                    </label>
+                                    <label class="form-check-label">
+                                        <input type="radio" name="festival" value="No" id="festival_no" class="form-check-input" checked> 否
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">选择预测模型（可多选）</label>
+                                <div class="d-flex flex-wrap gap-4">
+                                    <label class="form-check-label model-checkbox">
+                                        <input type="checkbox" name="models" value="bilstm" id="model_bilstm" class="form-check-input" checked> 
+                                        <span class="model-tag bilstm">Stacked BiLSTM</span>
+                                    </label>
+                                    <label class="form-check-label model-checkbox">
+                                        <input type="checkbox" name="models" value="tcn" id="model_tcn" class="form-check-input" checked> 
+                                        <span class="model-tag tcn">TCN</span>
+                                    </label>
+                                    <label class="form-check-label model-checkbox">
+                                        <input type="checkbox" name="models" value="mlp" id="model_mlp" class="form-check-input" checked> 
+                                        <span class="model-tag mlp">Deep MLP</span>
+                                    </label>
+                                    <label class="form-check-label model-checkbox">
+                                        <input type="checkbox" name="models" value="tabnet" id="model_tabnet" class="form-check-input" checked> 
+                                        <span class="model-tag tabnet">TabNet</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary-custom mt-4">🔮 开始预测</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="col-lg-7">
+                {% if prediction %}
+                <div class="result-card">
+                    <h3>📊 预测结果 ({{ selected_models | length }} 个模型)</h3>
+                    
+                    <div class="row g-3">
+                        {% if 'bilstm' in selected_models %}
+                        <div class="col-md-{{ 12 // selected_models | length }}">
+                            <div class="prediction-box bilstm">
+                                <div class="prediction-value">{{ prediction.bilstm_time }}</div>
+                                <div class="prediction-label">Stacked BiLSTM</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if 'tcn' in selected_models %}
+                        <div class="col-md-{{ 12 // selected_models | length }}">
+                            <div class="prediction-box tcn">
+                                <div class="prediction-value">{{ prediction.tcn_time }}</div>
+                                <div class="prediction-label">TCN</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if 'mlp' in selected_models %}
+                        <div class="col-md-{{ 12 // selected_models | length }}">
+                            <div class="prediction-box mlp">
+                                <div class="prediction-value">{{ prediction.mlp_time }}</div>
+                                <div class="prediction-label">Deep MLP</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if 'tabnet' in selected_models and prediction.tabnet_time %}
+                        <div class="col-md-{{ 12 // selected_models | length }}">
+                            <div class="prediction-box tabnet">
+                                <div class="prediction-value">{{ prediction.tabnet_time }}</div>
+                                <div class="prediction-label">TabNet</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row g-4 mt-4">
+                        <div class="col-md-12">
+                            <div class="prediction-box avg">
+                                <div class="prediction-value">{{ prediction.avg_time }}</div>
+                                <div class="prediction-label">📌 综合预测 (分钟)</div>
+                                {% if confidence_info %}
+                                <div class="confidence-text">
+                                    置信区间: {{ confidence_info.avg_ci.lower }} ~ {{ confidence_info.avg_ci.upper }} (标准差: ±{{ confidence_info.avg_ci.std_dev }}分钟)
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if feature_importance %}
+                    <div class="mt-4">
+                        <h4 style="font-weight: 600; margin-bottom: 1rem;">🎯 特征影响分析 (Top 3)</h4>
+                        <div class="feature-grid">
+                            {% for item in feature_importance %}
+                            <div class="feature-item" style="text-align: left;">
+                                <span>{{ item.feature }}</span>
+                                <strong style="font-size: 1.1rem;">重要度: {{ item.importance|round(4) }}</strong>
+                                <div class="importance-bar" style="width: {{ item.importance * 100 }}%"></div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <p style="font-size: 0.875rem; color: var(--text-light); margin-top: 0.5rem;">
+                            💡 提示：特征重要度越高，说明该特征对配送时长预测的影响越大
+                        </p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mt-4">
+                        <h4 style="font-weight: 600; margin-bottom: 1rem;">📝 输入特征</h4>
+                        <div class="feature-grid">
+                            <div class="feature-item">
+                                <span>骑手年龄</span>
+                                <strong>{{ prediction.features.Delivery_person_Age }}</strong>
+                            </div>
+                            <div class="feature-item">
+                                <span>骑手评分</span>
+                                <strong>{{ prediction.features.Delivery_person_Ratings }}</strong>
+                            </div>
+                            <div class="feature-item">
+                                <span>配送距离</span>
+                                <strong>{{ prediction.features.delivery_distance }} km</strong>
+                            </div>
+                            <div class="feature-item">
+                                <span>天气状况</span>
+                                <strong>{{ prediction.features.Weatherconditions.replace('conditions ', '') }}</strong>
+                            </div>
+                            <div class="feature-item">
+                                <span>交通密度</span>
+                                <strong>{{ prediction.features.Road_traffic_density.strip() }}</strong>
+                            </div>
+                            <div class="feature-item">
+                                <span>下单时间</span>
+                                <strong>{{ prediction.features.hour }}:00</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="what-if-card">
+                        <h4>🔍 What-If 场景模拟</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 1rem;">
+                            修改下方参数，实时查看不同条件下的预测变化
+                        </p>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label style="font-size: 0.875rem; font-weight: 600;">天气状况</label>
+                                <select id="whatif_weather" class="form-control">
+                                    {% for opt in weather_options %}
+                                    <option value="{{ opt }}" {% if opt == prediction.features.Weatherconditions %}selected{% endif %}>{{ opt.replace('conditions ', '') }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label style="font-size: 0.875rem; font-weight: 600;">交通密度</label>
+                                <select id="whatif_traffic" class="form-control">
+                                    {% for opt in traffic_options %}
+                                    <option value="{{ opt }}" {% if opt.strip() == prediction.features.Road_traffic_density.strip() %}selected{% endif %}>{{ opt.strip() }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label style="font-size: 0.875rem; font-weight: 600;">配送距离(km)</label>
+                                <input type="number" id="whatif_distance" class="form-control" value="{{ prediction.features.delivery_distance }}" min="0.1" max="20" step="0.1">
+                            </div>
+                        </div>
+                        <button class="what-if-btn mt-3" onclick="runWhatIf()">🚀 运行模拟</button>
+                        <div class="what-if-result" id="whatif_result">
+                            <h5 style="font-weight: 600; margin-bottom: 1rem;">模拟结果</h5>
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    <span style="display: block; font-size: 0.875rem; color: var(--text-light);">BiLSTM</span>
+                                    <span style="font-size: 1.5rem; font-weight: 700; color: var(--primary);" id="wi_bilstm">-</span> 分钟
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <span style="display: block; font-size: 0.875rem; color: var(--text-light);">TCN</span>
+                                    <span style="font-size: 1.5rem; font-weight: 700; color: #3B82F6;" id="wi_tcn">-</span> 分钟
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <span style="display: block; font-size: 0.875rem; color: var(--text-light);">综合</span>
+                                    <span style="font-size: 1.5rem; font-weight: 700; color: #10B981;" id="wi_avg">-</span> 分钟
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="result-card" style="text-align: center; padding: 4rem;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🔮</div>
+                    <h3>等待预测</h3>
+                    <p style="color: var(--text-light);">请在左侧输入订单信息，点击"开始预测"获取结果</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function runWhatIf() {
+            const formData = new FormData();
+            formData.append('age', document.getElementById('age').value);
+            formData.append('rating', document.getElementById('rating').value);
+            formData.append('distance', document.getElementById('whatif_distance').value);
+            formData.append('vehicle_condition', document.getElementById('vehicle_condition').value);
+            formData.append('multiple_deliveries', document.getElementById('multiple_deliveries').value);
+            formData.append('date', document.getElementById('date').value);
+            formData.append('hour', document.getElementById('hour').value);
+            formData.append('weather', document.getElementById('whatif_weather').value);
+            formData.append('traffic', document.getElementById('whatif_traffic').value);
+            formData.append('order_type', document.getElementById('order_type').value);
+            formData.append('vehicle_type', document.getElementById('vehicle_type').value);
+            formData.append('festival', document.getElementById('festival_yes').checked ? 'Yes' : 'No');
+            formData.append('city', document.getElementById('city').value);
+            
+            fetch('/what_if', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('wi_bilstm').textContent = data.bilstm_time;
+                    document.getElementById('wi_tcn').textContent = data.tcn_time;
+                    document.getElementById('wi_avg').textContent = data.avg_time;
+                    document.getElementById('whatif_result').classList.add('show');
+                } else {
+                    alert('模拟失败: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('模拟请求失败');
+            });
+        }
+    </script>
+</body>
+</html>

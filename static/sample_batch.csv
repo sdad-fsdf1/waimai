@@ -1,0 +1,11 @@
+Delivery_person_Age,Delivery_person_Ratings,Delivery_distance_km,Vehicle_condition,multiple_deliveries,Weatherconditions,Road_traffic_density,Type_of_order,Type_of_vehicle,Festival,City,date,hour
+30,4.5,2.5,1,0,Sunny,Low,Meal,Scooter,No,Metropolitian,2024-01-15,12
+25,4.8,1.8,2,1,Cloudy,Medium,Snack,Bike,No,Urban,2024-01-15,13
+35,4.2,3.2,1,0,Raining,High,Drinks,Scooter,Yes,Metropolitian,2024-01-15,18
+28,4.6,2.0,2,0,Sunny,Low,Meal,Bike,No,Urban,2024-01-15,11
+32,4.4,2.8,1,1,Cloudy,Medium,Snack,Scooter,No,Metropolitian,2024-01-15,14
+26,4.7,1.5,2,0,Sunny,Low,Drinks,Bike,No,Urban,2024-01-15,12
+33,4.3,3.0,1,0,Raining,High,Meal,Scooter,Yes,Metropolitian,2024-01-15,19
+29,4.5,2.2,2,1,Cloudy,Medium,Snack,Scooter,No,Urban,2024-01-15,13
+31,4.6,2.6,1,0,Sunny,Low,Drinks,Bike,No,Metropolitian,2024-01-15,17
+27,4.8,1.9,2,0,Sunny,Low,Meal,Scooter,No,Urban,2024-01-15,12

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>批量订单导入</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #DB2777;
+            --primary-dark: #BE185D;
+            --secondary: #F472B6;
+            --accent: #FBCFE8;
+            --bg-dark: #4C0519;
+            --bg-light: #FFF1F2;
+            --text-dark: #312E81;
+            --text-light: #6366F1;
+        }
+        
+        body {
+            font-family: 'Inter', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary) !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .navbar-brand::before { content: '\1F6F5'; font-size: 1.5rem; }
+        
+        .nav-link {
+            font-weight: 500;
+            color: var(--text-light) !important;
+            margin: 0 0.5rem;
+            padding: 0.5rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover { color: var(--primary) !important; background: rgba(219, 39, 119, 0.1); }
+        .nav-link.active { color: var(--primary) !important; background: rgba(219, 39, 119, 0.1); }
+        
+        .page-header {
+            padding: 2rem 0;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #831843 100%);
+            color: white;
+            margin-bottom: 2rem;
+        }
+        
+        .page-header h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+        }
+        
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(219, 39, 119, 0.1);
+            border: 1px solid #FCE7F3;
+        }
+        
+        .form-card h3 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--accent);
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--accent);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: rgba(251, 207, 232, 0.1);
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(219, 39, 119, 0.05);
+        }
+        
+        .upload-area i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        .btn-primary-custom {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary-custom:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(219, 39, 119, 0.4);
+        }
+        
+        .btn-download {
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-download:hover {
+            background: #059669;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .results-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(219, 39, 119, 0.1);
+            border: 1px solid #FCE7F3;
+            margin-top: 2rem;
+            animation: fadeInUp 0.6s ease;
+        }
+        
+        .results-card h3 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+        }
+        
+        .table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .table th {
+            background: var(--bg-light);
+            color: var(--text-dark);
+            font-weight: 600;
+            border: none;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .table td {
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 1px solid #FCE7F3;
+        }
+        
+        .table tr:hover {
+            background: rgba(219, 39, 119, 0.05);
+        }
+        
+        .bilstm-time { color: var(--primary); font-weight: 600; }
+        .tcn-time { color: #3B82F6; font-weight: 600; }
+        .mlp-time { color: #F97316; font-weight: 600; }
+        .tabnet-time { color: #A855F7; font-weight: 600; }
+        .avg-time { color: #10B981; font-weight: 700; }
+        
+        .model-checkbox {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .model-checkbox input[type="checkbox"] {
+            display: none;
+        }
+        
+        .model-tag {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .model-tag.bilstm { background: rgba(219, 39, 119, 0.1); color: #DB2777; border-color: rgba(219, 39, 119, 0.3); }
+        .model-tag.tcn { background: rgba(59, 130, 246, 0.1); color: #3B82F6; border-color: rgba(59, 130, 246, 0.3); }
+        .model-tag.mlp { background: rgba(249, 115, 22, 0.1); color: #F97316; border-color: rgba(249, 115, 22, 0.3); }
+        .model-tag.tabnet { background: rgba(168, 85, 247, 0.1); color: #A855F7; border-color: rgba(168, 85, 247, 0.3); }
+        
+        .model-checkbox input[type="checkbox"]:checked + .model-tag {
+            transform: scale(1.05);
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .model-checkbox input[type="checkbox"]:checked + .model-tag.bilstm { background: #DB2777; color: white; }
+        .model-checkbox input[type="checkbox"]:checked + .model-tag.tcn { background: #3B82F6; color: white; }
+        .model-checkbox input[type="checkbox"]:checked + .model-tag.mlp { background: #F97316; color: white; }
+        .model-checkbox input[type="checkbox"]:checked + .model-tag.tabnet { background: #A855F7; color: white; }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem;
+            color: var(--text-light);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .page-header h1 { font-size: 2rem; }
+            .upload-area { padding: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">配送预测助手</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <div class="navbar-nav">
+                    <a class="nav-link" href="/">首页</a>
+                    <a class="nav-link" href="/predict">配送时长预测</a>
+                    <a class="nav-link active" href="/batch">批量订单导入</a>
+                    <a class="nav-link" href="/compare">模型对比看板</a>
+                    <a class="nav-link" href="/dashboard">数据分析看板</a>
+                    <a class="nav-link" href="/ai_advice">AI优化建议</a>
+                    <a class="nav-link" href="/history">历史记录</a>
+                    <a class="nav-link" href="/logs">系统监控</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div style="height: 80px;"></div>
+    
+    <div class="page-header">
+        <div class="container">
+            <h1>📦 批量订单导入</h1>
+            <p>上传订单CSV文件，一键批量预测配送时长</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-card">
+            <h3>📁 上传订单文件</h3>
+            <form method="POST" enctype="multipart/form-data">
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <div>📤</div>
+                    <p style="font-weight: 600; margin-bottom: 0.5rem;">点击或拖拽文件到此处上传</p>
+                    <p style="font-size: 0.875rem; color: var(--text-light);">支持 CSV 格式文件</p>
+                </div>
+                <input type="file" id="fileInput" name="file" accept=".csv" style="display: none;">
+                
+                <div class="mt-4">
+                    <label class="form-label">选择预测模型（可多选）</label>
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <label class="form-check-label model-checkbox">
+                            <input type="checkbox" name="models" value="bilstm" id="model_bilstm" class="form-check-input" checked> 
+                            <span class="model-tag bilstm">Stacked BiLSTM</span>
+                        </label>
+                        <label class="form-check-label model-checkbox">
+                            <input type="checkbox" name="models" value="tcn" id="model_tcn" class="form-check-input" checked> 
+                            <span class="model-tag tcn">TCN</span>
+                        </label>
+                        <label class="form-check-label model-checkbox">
+                            <input type="checkbox" name="models" value="mlp" id="model_mlp" class="form-check-input" checked> 
+                            <span class="model-tag mlp">Deep MLP</span>
+                        </label>
+                        <label class="form-check-label model-checkbox">
+                            <input type="checkbox" name="models" value="tabnet" id="model_tabnet" class="form-check-input" checked> 
+                            <span class="model-tag tabnet">TabNet</span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary-custom">🚀 开始批量预测</button>
+                </div>
+            </form>
+            
+            <div class="mt-4">
+                <a href="/static/sample_batch.csv" class="btn-download" style="margin-bottom: 1rem;">📥 下载示例模板</a>
+            </div>
+            
+            <div class="mt-4 p-4 bg-info-subtle rounded-xl">
+                <p style="font-size: 0.9rem; color: #3B82F6; margin-bottom: 0.5rem;"><strong>📋 CSV文件格式要求：</strong></p>
+                <ul style="font-size: 0.875rem; color: #64748B; margin-bottom: 0; padding-left: 1.25rem;">
+                    <li><strong>Delivery_person_Age</strong>: 骑手年龄（数字，如：30）</li>
+                    <li><strong>Delivery_person_Ratings</strong>: 骑手评分（小数，如：4.5）</li>
+                    <li><strong>Delivery_distance_km</strong>: 配送距离（公里，如：2.5）</li>
+                    <li><strong>Vehicle_condition</strong>: 车辆状况（0-3）</li>
+                    <li><strong>multiple_deliveries</strong>: 同时配送数（0-5）</li>
+                    <li><strong>date</strong>: 订单日期（格式：YYYY-MM-DD）</li>
+                    <li><strong>hour</strong>: 下单时间（小时，0-23）</li>
+                    <li><strong>Weatherconditions</strong>: 天气（Sunny/Cloudy/Raining/Snowy）</li>
+                    <li><strong>Road_traffic_density</strong>: 交通（Low/Medium/High/Jam）</li>
+                    <li><strong>Type_of_order</strong>: 订单类型（Meal/Snack/Drinks）</li>
+                    <li><strong>Type_of_vehicle</strong>: 车辆类型（Scooter/Bike/Car）</li>
+                    <li><strong>Festival</strong>: 是否节日（Yes/No）</li>
+                    <li><strong>City</strong>: 城市类型（Metropolitian/Urban/Semi-Urban）</li>
+                </ul>
+                <p style="font-size: 0.8rem; color: #94A3B8; margin-top: 0.75rem;">💡 建议先下载示例模板，按照模板格式填写数据后再上传，预测更准确！</p>
+            </div>
+        </div>
+        
+        {% if predictions %}
+        <div class="results-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h3>📊 预测结果</h3>
+                    <p style="font-size: 0.875rem; color: var(--text-light); margin-top: 0.25rem;">共处理 <strong>{{ total_samples }}</strong> 条订单记录</p>
+                </div>
+                {% if download_link %}
+                <a href="{{ download_link }}" class="btn-download">📥 下载全部结果</a>
+                {% endif %}
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>日期</th>
+                            <th>时间</th>
+                            <th>天气</th>
+                            <th>交通</th>
+                            {% if 'bilstm' in selected_models %}<th>BiLSTM (分)</th>{% endif %}
+                            {% if 'tcn' in selected_models %}<th>TCN (分)</th>{% endif %}
+                            {% if 'mlp' in selected_models %}<th>MLP (分)</th>{% endif %}
+                            {% if 'tabnet' in selected_models %}<th>TabNet (分)</th>{% endif %}
+                            <th>综合预测 (分)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pred in predictions %}
+                        <tr>
+                            <td>{{ pred.ID }}</td>
+                            <td>{{ pred.date }}</td>
+                            <td>{{ pred.hour }}:00</td>
+                            <td>{{ pred.weather.replace('conditions ', '') }}</td>
+                            <td>{{ pred.traffic.strip() }}</td>
+                            {% if 'bilstm' in selected_models %}<td class="bilstm-time">{{ pred.bilstm_time }}</td>{% endif %}
+                            {% if 'tcn' in selected_models %}<td class="tcn-time">{{ pred.tcn_time }}</td>{% endif %}
+                            {% if 'mlp' in selected_models %}<td class="mlp-time">{{ pred.mlp_time }}</td>{% endif %}
+                            {% if 'tabnet' in selected_models %}<td class="tabnet-time">{{ pred.tabnet_time if pred.tabnet_time else '-' }}</td>{% endif %}
+                            <td class="avg-time">{{ pred.avg_time }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if predictions|length >= 50 %}
+            <p style="text-align: center; color: var(--text-light); font-size: 0.875rem;">
+                仅显示前50条结果，请下载完整文件查看全部数据
+            </p>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="results-card empty-state">
+            <div>📊</div>
+            <h3>等待上传</h3>
+            <p>请上传CSV文件进行批量预测</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
