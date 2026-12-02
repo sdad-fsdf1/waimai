@@ -11,17 +11,20 @@
 - 可视化：PyEcharts
 - 前端：HTML、Bootstrap
 
+```
 ## 项目结构
-├── 型号 /          # 模型权重、训练结果
-├── 静态 /          # 静态资源、js/css
-├── 模板 /          # Flask HTML 页面
-├── 照片 /          # 截图素材
-├── app.py         # Flask 主入口
+```
+
+├── 型号 /              # 模型权重、训练结果
+├── 静态 /              # 静态资源、js/css
+├── 模板 /              # Flask HTML 页面
+├── 照片 /              # 截图素材
+├── app.py             # Flask 主入口
 ├── data_processor.py  # 数据预处理
 ├── data_visualizer.py # 可视化绘图
 ├── check_metrics.py   # 评价指标计算
-├── config.py      # 配置文件
-├── app_logger.py  # 日志模块
+├── config.py          # 配置文件
+├── app_logger.py      # 日志模块
 └── .gitignore
 
 ## 运行方式
