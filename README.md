@@ -1,3 +1,4 @@
+```
 # TCN外卖配送时长预测及Web可视化系统
 基于时序卷积网络TCN实现外卖订单配送时长预测，配套Flask可视化Web页面。
 
@@ -11,7 +12,6 @@
 - 可视化：PyEcharts
 - 前端：HTML、Bootstrap
 
-```
 ## 项目结构
 ```
 
@@ -27,12 +27,20 @@
 ├── app_logger.py      # 日志模块
 └── .gitignore
 
+```
+
 ## 运行方式
 1. 安装依赖
 ```bash
 pip install -r requirements.txt
-2.启动方式
+```
+
+2. 启动服务
+
+```
 python app.py
+```
+
 3. 浏览器访问本地端口
 
 ## 评价指标
